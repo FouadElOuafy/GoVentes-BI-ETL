@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Test du MERGE sur branch : GoVentes</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f3f6f8;--surf:#fff;--ink:#14232e;--mute:#5b6c78;--line:#cfd9e0;--acc:#0b6e8a;--ok:#1b7f4b;--okbg:#dff3e8;--bad:#b3261e;--badbg:#fbe4e1;--clo:#6b7780;--clobg:#e6eaed;--code:#10202b;--codeink:#e3f1f7}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1a22;--surf:#16252f;--ink:#e4eef3;--mute:#9db0bc;--line:#2b3e4b;--acc:#59c1dc;--ok:#6fd9a0;--okbg:#17382a;--bad:#ff8f86;--badbg:#44211f;--clo:#a9b6bf;--clobg:#27363f;--code:#0a131a;--codeink:#d3e8f1}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1a22;--surf:#16252f;--ink:#e4eef3;--mute:#9db0bc;--line:#2b3e4b;--acc:#59c1dc;--ok:#6fd9a0;--okbg:#17382a;--bad:#ff8f86;--badbg:#44211f;--clo:#a9b6bf;--clobg:#27363f;--code:#0a131a;--codeink:#d3e8f1}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Source Sans 3","Segoe UI",Helvetica,Arial,sans-serif}
+main{max-width:860px;margin:0 auto;padding:20px 16px 48px}
+h1{font:700 clamp(26px,5vw,38px)/1.15 Georgia,"Times New Roman",serif;margin:8px 0 6px}
+h2{font:700 22px/1.25 Georgia,serif;margin:28px 0 8px}
+h3{font-size:17px;margin:18px 0 6px}
+p{margin:8px 0;max-width:70ch}
+.lead{color:var(--mute);max-width:62ch}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0;border-bottom:1px solid var(--line);padding-bottom:10px}
+nav button{font:inherit;background:none;border:1px solid transparent;color:var(--mute);padding:8px 14px;border-radius:6px;cursor:pointer}
+nav button[aria-selected="true"]{background:var(--surf);border-color:var(--line);color:var(--ink);font-weight:600}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+section[hidden]{display:none}
+.panel{background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:16px;margin:12px 0}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.steps button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--surf);color:var(--ink);padding:7px 11px;border-radius:6px;cursor:pointer;text-align:left}
+.steps button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:600}
+.steps button.err{border-color:var(--bad)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:640px){.cols{grid-template-columns:1fr}}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:6px 9px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--mute);font-weight:600}
+.b{display:inline-block;padding:1px 9px;border-radius:99px;font-size:13px;font-weight:600}
+.cur{background:var(--okbg);color:var(--ok)}.clo{background:var(--clobg);color:var(--clo)}
+.alert{border-left:4px solid var(--bad);background:var(--badbg);padding:10px 14px;border-radius:0 6px 6px 0;margin:12px 0}
+.good{border-left:4px solid var(--ok);background:var(--okbg);padding:10px 14px;border-radius:0 6px 6px 0;margin:12px 0}
+.note{border-left:4px solid var(--acc);padding:6px 14px;margin:12px 0;background:var(--surf)}
+pre{background:var(--code);color:var(--codeink);padding:12px 14px;border-radius:6px;overflow-x:auto;font:13.5px/1.5 Consolas,Menlo,monospace;margin:8px 0}
+.q{position:relative}
+.cp{position:absolute;top:8px;right:8px;font:inherit;font-size:13px;background:var(--acc);color:var(--bg);border:0;border-radius:5px;padding:4px 10px;cursor:pointer}
+.where{font-size:14px;color:var(--mute)}
+ol,ul{padding-left:22px;max-width:70ch}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:640px){.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>Test du MERGE sur la table branch</h1>
+<p class="lead">Ce qu’on a testé, les deux erreurs trouvées, comment on les a corrigées, et les requêtes à montrer au professeur.</p>
+
+<nav role="tablist" aria-label="Sections">
+<button role="tab" aria-selected="true" data-t="t1">Le parcours</button>
+<button role="tab" aria-selected="false" data-t="t2">Comment le MERGE marche</button>
+<button role="tab" aria-selected="false" data-t="t3">Les 2 erreurs</button>
+<button role="tab" aria-selected="false" data-t="t4">Requêtes pour la démo</button>
+</nav>
+
+<section id="t1">
+<h2>Le parcours, étape par étape</h2>
+<p>Clique sur une étape : les tableaux montrent l’état du Data Warehouse (avec l’historique) et du Data Mart à ce moment-là. Au départ, le DWH contient 29 succursales, toutes courantes (IsCurrent = 1). On suit trois d’entre elles : Paris (6), Lyon (23) et une nouvelle, 99.</p>
+<div class="steps" id="steps" role="group" aria-label="Étapes"></div>
+<div class="panel"><strong id="st-title"></strong><p id="st-text"></p><div id="st-alert"></div></div>
+<div class="cols">
+<div class="panel"><h3 style="margin-top:0">DWH : GoVentes_DWH.branch</h3><div class="tw"><table><thead><tr><th>Code</th><th>Ville</th><th>Version</th></tr></thead><tbody id="dwh"></tbody></table></div></div>
+<div class="panel"><h3 style="margin-top:0">Data Mart : DimBranch</h3><div class="tw"><table><thead><tr><th>Code</th><th>Ville</th></tr></thead><tbody id="dm"></tbody></table></div></div>
+</div>
+</section>
+
+<section id="t2" hidden>
+<h2>Comment le MERGE fonctionne</h2>
+<p>La tâche <strong>MERGE_branch</strong> compare le Staging (la source, rechargé à chaque exécution) et les lignes courantes du DWH (la cible), avec la clé BRANCH_CODE.</p>
+<table>
+<thead><tr><th>Clause</th><th>Situation</th><th>Action</th></tr></thead>
+<tbody>
+<tr><td>WHEN MATCHED</td><td>La clé existe des deux côtés et le RowHash a changé</td><td>Ferme l’ancienne ligne (IsCurrent = 0, date de fin)</td></tr>
+<tr><td>NOT MATCHED BY TARGET</td><td>La clé n’existe que dans la source</td><td>Insère une ligne courante</td></tr>
+<tr><td>NOT MATCHED BY SOURCE</td><td>La clé n’existe que dans le DWH</td><td>Ferme la ligne (suppression logique)</td></tr>
+</tbody></table>
+<h3>L’ordre d’exécution</h3>
+<ol>
+<li>Création de la variable table <code>@Updates</code>, vide.</li>
+<li>Le MERGE compare, applique une clause par ligne, et <code>OUTPUT</code> renvoie l’action et la clé.</li>
+<li>On garde dans <code>@Updates</code> les clés dont l’action était UPDATE (les lignes fermées).</li>
+<li>L’INSERT FINAL lit le Staging et crée une nouvelle version courante pour ces clés.</li>
+</ol>
+<div class="note">Pourquoi deux étapes ? Un MERGE ne fait qu’une action par ligne. Une modification demande deux actions : fermer l’ancienne version, puis créer la nouvelle.</div>
+<div class="note">Cas de la suppression : la clé entre dans <code>@Updates</code>, mais l’INSERT FINAL ne la trouve plus dans le Staging. Rien n’est réinséré, la ligne reste fermée.</div>
+</section>
+
+<section id="t3" hidden>
+<h2>Les deux erreurs et leurs corrections</h2>
+
+<h3>Erreur 1 : le Data Mart ne suivait pas la modification</h3>
+<div class="alert"><strong>Constat.</strong> Après le changement Paris → Paris-TEST, le DWH était correct mais DimBranch affichait encore Paris.</div>
+<p><strong>Où était le problème.</strong> Dans <code>usp_Load_DM</code>, le bloc DimBranch n’avait qu’un INSERT protégé par <code>NOT EXISTS</code>. Le code 6 existait déjà : la procédure ne le regardait plus.</p>
+<p><strong>Ce qu’on a fait.</strong> Modification de la procédure (ALTER) : ajout d’un UPDATE juste après l’INSERT de DimBranch.</p>
+<pre>UPDATE T
+SET T.CITY = S.CITY, T.PROV_STATE = S.PROV_STATE, T.COUNTRY_CODE = S.COUNTRY_CODE
+FROM dbo.DimBranch AS T
+JOIN GoVentes_DWH.dbo.branch AS S
+  ON S.BRANCH_CODE = T.BRANCH_CODE AND S.IsCurrent = 1
+WHERE EXISTS (
+    SELECT S.CITY, S.PROV_STATE, S.COUNTRY_CODE
+    EXCEPT
+    SELECT T.CITY, T.PROV_STATE, T.COUNTRY_CODE
+);
+SET @n = @@ROWCOUNT;
+INSERT INTO dbo.etl_log (etape, nb_lignes) VALUES (N'DimBranch_maj', @n);</pre>
+<p>EXCEPT traite deux NULL comme égaux, ce qu’un simple <code>&lt;&gt;</code> ne fait pas. L’UPDATE écrase la valeur (type 1) : le BRANCH_KEY ne change pas, donc FaitVentes reste valide.</p>
+<div class="good"><strong>Résultat.</strong> Après exécution du package, DimBranch = Paris-TEST et etl_log contient DimBranch_maj avec nb_lignes = 1.</div>
+
+<h3>Erreur 2 : Lyon supprimée puis remise n’était pas réactivée</h3>
+<div class="alert"><strong>Constat.</strong> Après la restauration de la source, Lyon avait toujours une seule ligne dans le DWH, fermée (IsCurrent = 0).</div>
+<p><strong>Où était le problème.</strong> La clé 23 existait de nouveau dans le Staging et dans le DWH (ligne fermée). Le MERGE la voyait comme MATCHED, mais la clause de mise à jour exige IsCurrent = 1. Aucune clause ne s’appliquait.</p>
+<p><strong>Ce qu’on a fait.</strong> Dans MERGE_branch (Visual Studio), une seule ligne modifiée, puis Générer et redéploiement dans SSISDB.</p>
+<div class="row">
+<div><div class="where">Avant</div><pre>ON (Target.BRANCH_CODE = Source.BRANCH_CODE)</pre></div>
+<div><div class="where">Après</div><pre>ON (Target.BRANCH_CODE = Source.BRANCH_CODE
+    AND Target.IsCurrent = 1)</pre></div>
+</div>
+<p>Une ligne fermée ne participe plus à la comparaison. Si la clé réapparaît dans la source, elle tombe dans NOT MATCHED BY TARGET et une nouvelle version courante est insérée.</p>
+<div class="good"><strong>Résultat.</strong> Lyon a 2 lignes : l’ancienne fermée, la nouvelle courante. Le contrôle global donne 29 versions courantes.</div>
+
+<h3>Limites à assumer</h3>
+<ul>
+<li>Les deux corrections ne concernent que <code>branch</code>. Les MERGE de product, retailer_contact, order_header et order_details ont le même défaut.</li>
+<li>DimProduit et DimClient ne sont pas mises à jour par la procédure.</li>
+<li>Le Data Mart est en type 1 (il écrase) : l’historique reste dans le DWH.</li>
+<li>Les lignes de test (Paris-TEST, Rabat-TEST) restent dans le DWH : c’est l’historique voulu.</li>
+</ul>
+</section>
+
+<section id="t4" hidden>
+<h2>Requêtes à montrer au professeur</h2>
+<p class="where">Où : SSMS, nouvelle requête sur <strong>.\SQLEXPRESS</strong> (la barre jaune doit l’indiquer). Exécute chaque requête avec F5.</p>
+
+<h3>1. Paris : modification (WHEN MATCHED)</h3>
+<div class="q"><button class="cp">Copier</button><pre>SELECT BRANCH_CODE, CITY, IsCurrent, DateDebutValidite, DateFinValidite
+FROM GoVentes_DWH.dbo.branch
+WHERE BRANCH_CODE = 6
+ORDER BY DateDebutValidite;</pre></div>
+<p>Attendu : 3 lignes (Paris, Paris-TEST, Paris). Les deux premières sont fermées, la dernière est courante.</p>
+
+<h3>2. Succursale 99 : ajout puis fermeture</h3>
+<div class="q"><button class="cp">Copier</button><pre>SELECT BRANCH_CODE, CITY, IsCurrent, DateDebutValidite, DateFinValidite
+FROM GoVentes_DWH.dbo.branch
+WHERE BRANCH_CODE = 99;</pre></div>
+<p>Attendu : 1 ligne, Rabat-TEST, fermée (ajoutée par NOT MATCHED BY TARGET, fermée par NOT MATCHED BY SOURCE).</p>
+
+<h3>3. Lyon : suppression puis réapparition</h3>
+<div class="q"><button class="cp">Copier</button><pre>SELECT BRANCH_CODE, CITY, IsCurrent, DateDebutValidite, DateFinValidite
+FROM GoVentes_DWH.dbo.branch
+WHERE BRANCH_CODE = 23
+ORDER BY DateDebutValidite;</pre></div>
+<p>Attendu : 2 lignes, l’ancienne fermée et la nouvelle courante (la correction 2).</p>
+
+<h3>4. Contrôle global : une seule version courante par succursale</h3>
+<div class="q"><button class="cp">Copier</button><pre>SELECT COUNT(*) AS nb_courantes,
+       COUNT(DISTINCT BRANCH_CODE) AS nb_codes_courants
+FROM GoVentes_DWH.dbo.branch
+WHERE IsCurrent = 1;</pre></div>
+<p>Attendu : 29 et 29. Deux nombres égaux, donc aucun doublon courant.</p>
+
+<h3>5. Data Mart : la correction 1</h3>
+<div class="q"><button class="cp">Copier</button><pre>SELECT * FROM GoVentes_DM.dbo.DimBranch WHERE BRANCH_CODE IN (6, 23, 99);
+
+SELECT * FROM GoVentes_DM.dbo.etl_log
+WHERE etape = N'DimBranch_maj'
+ORDER BY log_id DESC;</pre></div>
+<p>Attendu : Paris, Lyon et 99 présentes dans DimBranch (on ne supprime pas une dimension référencée par des faits), et le journal montre la ligne DimBranch_maj qui prouve la mise à jour du Data Mart.</p>
+
+<div class="note">Ordre conseillé pour la démo : 1, 2, 3 (les trois clauses), 4 (contrôle global), puis 5 (Data Mart).</div>
+</section>
+</main>
+
+<script>
+var STEPS=[
+{t:"Départ",x:"Le DWH contient 29 succursales courantes. Lyon et Paris sont présentes, la 99 n’existe pas.",
+ w:[[6,"Paris",1],[23,"Lyon",1]],d:["6|Paris","23|Lyon"]},
+{t:"Modifier Paris",x:"À la source, Paris devient Paris-TEST, puis on exécute le package. C’est WHEN MATCHED : l’ancienne version est fermée et une nouvelle est créée.",
+ w:[[6,"Paris",0],[6,"Paris-TEST",1],[23,"Lyon",1]],d:["6|Paris","23|Lyon"],
+ a:"Erreur 1 : le DWH est correct, mais DimBranch affiche toujours Paris."},
+{t:"Correction 1",x:"Ajout de l’UPDATE (DimBranch_maj) dans usp_Load_DM. Après une nouvelle exécution, le Data Mart suit le DWH.",
+ w:[[6,"Paris",0],[6,"Paris-TEST",1],[23,"Lyon",1]],d:["6|Paris-TEST","23|Lyon"],ok:1},
+{t:"Supprimer Lyon",x:"Lyon est supprimée à la source. C’est NOT MATCHED BY SOURCE : la ligne est fermée, pas effacée. Le Data Mart la garde car les ventes passées y pointent.",
+ w:[[6,"Paris",0],[6,"Paris-TEST",1],[23,"Lyon",0]],d:["6|Paris-TEST","23|Lyon"]},
+{t:"Ajouter 99",x:"La succursale 99 (Rabat-TEST) est ajoutée à la source. C’est NOT MATCHED BY TARGET : nouvelle ligne courante, puis ajout dans DimBranch.",
+ w:[[6,"Paris",0],[6,"Paris-TEST",1],[23,"Lyon",0],[99,"Rabat-TEST",1]],d:["6|Paris-TEST","23|Lyon","99|Rabat-TEST"]},
+{t:"Restaurer la source",x:"On remet Paris, on supprime 99 et on remet Lyon, puis on exécute le package. Paris et 99 réagissent bien.",
+ w:[[6,"Paris",0],[6,"Paris-TEST",0],[6,"Paris",1],[23,"Lyon",0],[99,"Rabat-TEST",0]],d:["6|Paris","23|Lyon","99|Rabat-TEST"],
+ a:"Erreur 2 : Lyon est de retour dans la source, mais reste fermée dans le DWH (aucune ligne courante)."},
+{t:"Correction 2",x:"On ajoute AND Target.IsCurrent = 1 dans le ON du MERGE, on génère, on redéploie et on exécute. Lyon reçoit une nouvelle version courante.",
+ w:[[6,"Paris",0],[6,"Paris-TEST",0],[6,"Paris",1],[23,"Lyon",0],[23,"Lyon",1],[99,"Rabat-TEST",0]],d:["6|Paris","23|Lyon","99|Rabat-TEST"],ok:1}
+];
+function $(i){return document.getElementById(i)}
+function show(i){
+ var s=STEPS[i],bs=$("steps").children;
+ for(var k=0;k<bs.length;k++)bs[k].setAttribute("aria-pressed",k===i?"true":"false");
+ $("st-title").textContent=s.t;$("st-text").textContent=s.x;
+ var al=$("st-alert");al.className=s.a?"alert":(s.ok?"good":"");
+ al.textContent=s.a?s.a:(s.ok?"Corrigé et vérifié.":"");
+ $("dwh").innerHTML=s.w.map(function(r){return "<tr><td>"+r[0]+"</td><td>"+r[1]+"</td><td><span class=\"b "+(r[2]?"cur":"clo")+"\">"+(r[2]?"courante":"fermée")+"</span></td></tr>"}).join("");
+ $("dm").innerHTML=s.d.map(function(r){var p=r.split("|");return "<tr><td>"+p[0]+"</td><td>"+p[1]+"</td></tr>"}).join("");
+}
+STEPS.forEach(function(s,i){var b=document.createElement("button");b.textContent=(i+1)+". "+s.t;if(s.a)b.className="err";b.onclick=function(){show(i)};$("steps").appendChild(b)});
+show(0);
+var tabs=document.querySelectorAll("nav button");
+tabs.forEach(function(b){b.onclick=function(){
+ tabs.forEach(function(x){x.setAttribute("aria-selected",x===b?"true":"false");$(x.dataset.t).hidden=x!==b});
+}});
+document.querySelectorAll(".cp").forEach(function(b){b.onclick=function(){
+ var t=b.parentNode.querySelector("pre").textContent;
+ function done(){b.textContent="Copié";setTimeout(function(){b.textContent="Copier"},1500)}
+ try{navigator.clipboard.writeText(t).then(done,function(){})}catch(e){}
+}});
+</script>
+</body>
+</html>

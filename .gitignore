@@ -1,0 +1,15 @@
+# SQL Server / données
+*.bak
+*.mdf
+*.ldf
+*.ndf
+# Visual Studio / SSIS
+.vs/
+bin/
+obj/
+*.user
+*.suo
+*.ispac
+# Divers
+Thumbs.db
+.DS_Store
