@@ -14,7 +14,7 @@
 
 ---
 
-## ✨ En bref
+##  En bref
 
 | | |
 |---|---|
@@ -31,7 +31,7 @@
 
 ---
 
-## 🗺️ Architecture
+##  Architecture
 
 ```mermaid
 flowchart LR
@@ -54,7 +54,7 @@ Deux instances SQL Server sont utilisées : **`.\SQLEXPRESS`** héberge les 4 ba
 
 ---
 
-## 🤖 Le package SSIS
+##  Le package SSIS
 
 Quatre conteneurs s'enchaînent en *On Success* : si l'un échoue, les suivants ne démarrent pas.
 
@@ -71,7 +71,7 @@ Les 5 tables transportées : `branch`, `product`, `retailer_contact`, `order_hea
 
 ---
 
-## 🔄 Historisation avec `MERGE` (SCD type 2)
+##  Historisation avec `MERGE` (SCD type 2)
 
 Le `MERGE` compare le Staging (nouveau) et le DWH (existant) sur la clé métier et le `RowHash` :
 
@@ -81,7 +81,7 @@ Le `MERGE` compare le Staging (nouveau) et le DWH (existant) sur la clé métier
 | `WHEN NOT MATCHED BY TARGET` | Nouvelle clé dans la source | Insère une ligne courante |
 | `WHEN NOT MATCHED BY SOURCE` | Clé disparue de la source | Ferme la ligne (**suppression logique**, rien n'est effacé) |
 
-> 💡 Un `MERGE` ne fait qu'**une action par ligne**. Pour une modification, il faut fermer l'ancienne version **et** créer la nouvelle : les clés fermées sont donc notées dans une variable table via `OUTPUT`, puis un `INSERT` final crée la nouvelle version. Voir [`sql/02_merge_branch.sql`](sql/02_merge_branch.sql).
+>  Un `MERGE` ne fait qu'**une action par ligne**. Pour une modification, il faut fermer l'ancienne version **et** créer la nouvelle : les clés fermées sont donc notées dans une variable table via `OUTPUT`, puis un `INSERT` final crée la nouvelle version. Voir [`sql/02_merge_branch.sql`](sql/02_merge_branch.sql).
 
 **Exemple réel** : l'historique de Paris après deux changements à la source.
 
@@ -93,7 +93,7 @@ Le `MERGE` compare le Staging (nouveau) et le DWH (existant) sur la clé métier
 
 ---
 
-## ⭐ Le Data Mart en étoile
+##  Le Data Mart en étoile
 
 ```mermaid
 erDiagram
@@ -132,7 +132,7 @@ Code complet : [`sql/01_usp_Load_DM.sql`](sql/01_usp_Load_DM.sql). Exemple d'ana
 
 ---
 
-## 🚀 Déploiement et exécution
+##  Déploiement et exécution
 
 Le projet est généré dans Visual Studio puis déployé dans le catalogue **SSISDB** (`/SSISDB/GoVentes/GoVentes_Staging_ETL`).
 
@@ -144,7 +144,7 @@ Exécution depuis SSMS : statut **Succeeded**, toutes les tâches en succès.
 
 ![Tâches en succès](docs/images/08-taches-en-succes.png)
 
-### 🐞 Incident rencontré : erreur 6522, LCID 14348
+###  Incident rencontré : erreur 6522, LCID 14348
 
 Le premier déploiement a échoué : *« L'identificateur de paramètres régionaux (LCID) 14348 n'est pas pris en charge par SQL Server »*.
 
@@ -164,7 +164,7 @@ Le premier déploiement a échoué : *« L'identificateur de paramètres région
 
 ---
 
-## 🧪 Tests : prouver que le `MERGE` fonctionne
+##  Tests : prouver que le `MERGE` fonctionne
 
 Méthode : **modifier la source, relancer le package, vérifier le DWH et le Data Mart**. Les tests portent sur la table `branch` (29 succursales courantes au départ), avec sauvegarde préalable des lignes touchées.
 
@@ -221,7 +221,7 @@ GoVentes-BI-ETL/
 
 ---
 
-## 🔭 Limites et pistes d'amélioration
+##  Limites et pistes d'amélioration
 
 - [ ] Appliquer la correction du `MERGE` (`IsCurrent = 1` dans le `ON`) aux 4 autres tables : le défaut y est identique.
 - [ ] Mettre à jour `DimProduit` et `DimClient` comme `DimBranch`, et répercuter les modifications de lignes de commande dans `FaitVentes`.
@@ -232,7 +232,7 @@ GoVentes-BI-ETL/
 
 ---
 
-## 🛠️ Compétences mises en œuvre
+##  Compétences mises en œuvre
 
 `SQL Server` · `T-SQL` · `SSIS` · `Data Warehousing` · `Modélisation dimensionnelle (étoile)` · `SCD type 2` · `MERGE` · `CTE récursive` · `ETL incrémental` · `Déploiement SSISDB` · `Diagnostic d'incident` · `Tests et validation`
 
